@@ -54,11 +54,11 @@ class DatasetPASCAL(BaseDataset):
             split, fold, way, shot, transform, setting, empty_masks
         )
         self.name = "pascal"
-        self.nclass = 20
+        self.nclass = 5
 
         root = Path(data_path)
-        self.imgs_path = root / "PASCAL" / "JPEGImages"
-        self.masks_path = root / "PASCAL" / "SegmentationClassAug"
+        self.imgs_path = root / "Images"
+        self.masks_path = root / "SegmentationClassAug"
         self.class_ids = self.get_class_ids()
         self.data = self.get_data()
         self.data_classwise = self.get_data_classwise()
@@ -87,7 +87,7 @@ class DatasetPASCAL(BaseDataset):
         return self.get_batch(q_name, s_names, s_classes, 0.07)
     
     @override
-    def read_img(self, name: str) -> JpegImageFile:
+    def read_img(self, name: str) -> Image.Image:
         """Load the specified image.
 
         Parameters
@@ -101,7 +101,7 @@ class DatasetPASCAL(BaseDataset):
             The loaded image in RGB mode.
         """
         
-        return Image.open(self.imgs_path / f"{name}.jpg")
+        return Image.open(self.imgs_path / f"{name}").convert("RGB")
 
     @override
     def read_mask(self, name: str) -> torch.Tensor:
@@ -117,8 +117,8 @@ class DatasetPASCAL(BaseDataset):
         torch.Tensor
             The loaded mask.
         """
-        
-        return torch.tensor(np.array(Image.open(self.masks_path / f"{name}.png")))
+        name = name.split(".")[0]
+        return torch.tensor(np.array(Image.open(self.masks_path / f"{name}_mask.jpg")))
     
     def get_class_ids(self) -> List[int]:
         """Return class IDs of the current split and fold.
@@ -129,7 +129,7 @@ class DatasetPASCAL(BaseDataset):
             List of class IDs.
         """
         
-        nclass_val = self.nclass // self.nfolds
+        nclass_val = self.nclass // self.nfolds + 1
         class_ids_val = [self.fold * nclass_val + i for i in range(1, nclass_val + 1)]
         if self.split == "trn":
             class_ids_trn = [
@@ -166,7 +166,6 @@ class DatasetPASCAL(BaseDataset):
         Dict[int, List[str]]
             Mapping from each class ID to a list of image names belonging to that class.
         """
-        
         data_classwise = defaultdict(list)
         for img_name, img_class in self.data:
             data_classwise[img_class] += [img_name]
@@ -187,7 +186,9 @@ class DatasetPASCAL(BaseDataset):
         """
 
         file = Path("data") / "splits" / "pascal" / self.split / f"fold{fold}.txt"
+        print(f"Reading data from: {file}")
+        
         return [
-            (data.split("__")[0], int(data.split("__")[1])) 
+            (data.split(" ")[0], int(data.split(" ")[1])) 
             for data in file.read_text().splitlines()
         ]

@@ -1,15 +1,15 @@
 EXPERIMENT_NAME: experiments/emat-pascal
 DATA:
   DATASET: pascal
-  PATH: <PATH_TO_DIR_WITH_DATASET>
+  PATH: /mnt/mmlab2024nas/khanhnq/dataset_emat
 TRAIN:
   SEED: 0
-  EPOCHS: 80
+  EPOCHS: 5
   LEARNING_RATE: 1e-3
   DATA_LOADER:
-    BATCH_SIZE: 9
-    NUM_WORKERS: 4
+    BATCH_SIZE: 5
+    NUM_WORKERS: 2
 METHOD:
   NAME: emat
   SUPPORT_DIM: 401
-  BACKBONE_CHECKPOINT: <PATH_TO_DINOv2_CHECKPOINT>
+  BACKBONE_CHECKPOINT: /mnt/mmlab2024nas/khanhnq/dataset_emat/backbone_dino/dinov2_vits14_pretrain.pth

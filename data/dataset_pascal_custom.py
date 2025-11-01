@@ -53,12 +53,12 @@ class DatasetPASCALCustom(BaseDataset):
         self.name = "pascal"
         if self.split != "val":
             raise Exception(f"Only 'val' split is possible, got: '{self.split}'")
-        self.nclass = 20
+        self.nclass = 5
         self.object_size = object_size
 
         root = Path(data_path)
-        self.imgs_path = root / "PASCAL" / "JPEGImages"
-        self.masks_path = root / "PASCAL" / "SegmentationClassAug"
+        self.imgs_path = root / "Images"
+        self.masks_path = root / "SegmentationClassAug"
         self.data_foldwise = self.get_data_foldwise()
         (
             self.class_ids, 
@@ -117,7 +117,7 @@ class DatasetPASCALCustom(BaseDataset):
             The loaded image in RGB mode.
         """
         
-        return Image.open(self.imgs_path / f"{name}.jpg")
+        return Image.open(self.imgs_path / f"{name}")
 
     @override
     def read_mask(self, name: str) -> torch.Tensor:
@@ -134,7 +134,7 @@ class DatasetPASCALCustom(BaseDataset):
             The loaded mask.
         """
         
-        return torch.tensor(np.array(Image.open(self.masks_path / f"{name}.png")))
+        return torch.tensor(np.array(Image.open(self.masks_path / f"{name}")))
     
     def get_data_foldwise(self) -> Dict[int, List[Tuple[str, int]]]:
         """Load all data grouped by fold.
@@ -268,3 +268,4 @@ class DatasetPASCALCustom(BaseDataset):
         ]
 
         return filtered_data, data_classwise, samples_classwise
+

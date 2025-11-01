@@ -43,7 +43,7 @@ class BaseDataset(Dataset,ABC):
     ) -> None:
         super().__init__()
         self.split = "val" if split in ["val", "test"] else "trn"
-        self.nfolds = 4
+        self.nfolds = 2
         self.fold = fold
         self.way = way
         self.shot = shot
@@ -132,10 +132,10 @@ class BaseDataset(Dataset,ABC):
             "(Way, Shot)".
             * "s_classes" - list of class ids per way of length "Way".
         """
-        
-        nclass = len(self.class_ids)
+        nclass = len(self.class_ids) 
         if self.empty_masks:
             sampling_prob = np.ones([nclass]) / 2.0 / float(nclass - 1)
+            # print(f'check q class :{q_class}')
             sampling_prob[self.class_ids.index(q_class)] = 1 / 2.0
             s_classes = np.random.choice(
                 self.class_ids, self.way, p=sampling_prob, replace=False
@@ -153,6 +153,7 @@ class BaseDataset(Dataset,ABC):
         for i in s_classes:
             s_names_i = []
             possible_shots = self.data_classwise[i]
+            
             while len(s_names_i) != self.shot:  
                 s_name = np.random.choice(possible_shots, 1, replace=False)[0]
                 if q_name != s_name and s_name not in s_names_i:

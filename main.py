@@ -43,6 +43,17 @@ def run_experiment(args: argparse.Namespace) -> None:
             cfg=cfg, 
             args=args
         )
+    elif args.resume_path is not None:
+        ckpt_path = Path(args.resume_path) / "best.ckpt"
+        logging.info(f"Resuming from checkpoint: {ckpt_path}")
+        model = FewShotModule.load_from_checkpoint(
+            ckpt_path.as_posix(),
+            map_location="cpu",
+            strict=True, 
+            cfg=cfg, 
+            args=args
+        )
+        
     else:
         model = FewShotModule(cfg=cfg, args=args)
     
@@ -75,7 +86,7 @@ def run_experiment(args: argparse.Namespace) -> None:
         callbacks=callbacks,
         max_epochs=cfg.TRAIN.EPOCHS,
         enable_checkpointing=not args.eval,
-        log_every_n_steps=50,
+        log_every_n_steps=5,
         num_sanity_val_steps=0,
         logger=logger
     )
@@ -157,6 +168,13 @@ if __name__ == "__main__":
         type=str, 
         default="0", 
         help="Comma-separated GPU list, e.g. '0,1'."
+    )
+    
+    parser.add_argument(
+        "--resume_path", 
+        type=str,
+        default = None,
+        help="Path to checkpoint to resume training from the best checkpoint."
     )
     args = parser.parse_args()
     
